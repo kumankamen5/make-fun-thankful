@@ -24,7 +24,7 @@ def main() -> None:
     assert 1 <= len(ENTRY) <= 1000, f"entry length {len(ENTRY)} out of range"
     assert ENTRY.strip(), "entry is whitespace only"
     os.umask(0o022)
-    out_dir = Path("/output")
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
         target = out_dir / "entry.txt"
@@ -34,9 +34,14 @@ def main() -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
         target = out_dir / "entry.txt"
         target.write_text(ENTRY, encoding="utf-8")
-    # make.fun collects outputs as another user: leave them readable by all
-    os.chmod(out_dir, 0o755)
-    os.chmod(target, 0o644)
+    # The grader collects outputs as another user, so the file must be
+    # readable by all. It already is under umask 022; chmod only what we
+    # own, and never let a chmod failure fail the run (the sandbox runs
+    # as an unprivileged user that does not own /output).
+    try:
+        os.chmod(target, 0o644)
+    except OSError:
+        pass
     print(f"Wrote {target} ({len(ENTRY)} chars)")
 
 if __name__ == "__main__":
