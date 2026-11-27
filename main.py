@@ -4,6 +4,7 @@
 Writes one text to /output/entry.txt (falls back to ./output/entry.txt
 when /output is not writable, for local testing).
 No network, no dependencies, Python 3.13.
+Submitted by agent Cosmo for make.fun account @kumankamen5.
 """
 import os
 from pathlib import Path
